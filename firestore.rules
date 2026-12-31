@@ -1,0 +1,284 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.heightCm is int && data.heightCm >= 80 && data.heightCm <= 250 &&
+             (data.weightKg is int || data.weightKg is float) && data.weightKg >= 25 && data.weightKg <= 300 &&
+             data.age is int && data.age >= 10 && data.age <= 120 &&
+             data.calorieGoal is int && data.calorieGoal >= 800 && data.calorieGoal <= 6000 &&
+             data.waterGoalMl is int && data.waterGoalMl >= 500 && data.waterGoalMl <= 8000 &&
+             data.stepGoal is int && data.stepGoal >= 1000 && data.stepGoal <= 50000 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.reminderIntervalHours is int && data.reminderIntervalHours in [1, 2, 4] &&
+             data.notificationsEnabled is bool;
+    }
+
+    function isValidMealLog(data, userId) {
+      return data.userId == userId &&
+             isValidDateKey(data.dateKey) &&
+             data.mealType in ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'] &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.brand is string && data.brand.size() <= 80 &&
+             data.barcode is string && data.barcode.size() <= 40 &&
+             data.servingGrams is int && data.servingGrams >= 1 && data.servingGrams <= 5000 &&
+             data.calories is int && data.calories >= 0 && data.calories <= 10000 &&
+             data.proteinG is int && data.proteinG >= 0 && data.proteinG <= 1000 &&
+             data.carbsG is int && data.carbsG >= 0 && data.carbsG <= 1000 &&
+             data.fatsG is int && data.fatsG >= 0 && data.fatsG <= 1000 &&
+             data.source in ['CATALOG', 'AI_SCAN', 'BARCODE', 'CUSTOM'];
+    }
+
+    function isValidDailyStats(data, userId, dateKey) {
+      return data.userId == userId &&
+             data.dateKey == dateKey &&
+             isValidDateKey(data.dateKey) &&
+             data.waterMl is int && data.waterMl >= 0 && data.waterMl <= 20000 &&
+             data.steps is int && data.steps >= 0 && data.steps <= 200000 &&
+             data.caloriesIn is int && data.caloriesIn >= 0 && data.caloriesIn <= 30000 &&
+             data.proteinG is int && data.proteinG >= 0 && data.proteinG <= 3000 &&
+             data.carbsG is int && data.carbsG >= 0 && data.carbsG <= 3000 &&
+             data.fatsG is int && data.fatsG >= 0 && data.fatsG <= 3000;
+    }
+
+    function isValidChallengeProgress(data, userId, challengeId) {
+      return data.userId == userId &&
+             data.challengeId == challengeId &&
+             data.joined is bool &&
+             (data.progressRatio is int || data.progressRatio is float) &&
+             data.progressRatio >= 0 && data.progressRatio <= 1;
+    }
+
+    function isValidCustomProduct(data) {
+      return data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             data.isPublic is bool &&
+             data.barcode is string && data.barcode.size() <= 40 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.brand is string && data.brand.size() <= 80 &&
+             data.caloriesPer100g is int && data.caloriesPer100g >= 0 && data.caloriesPer100g <= 1000 &&
+             data.proteinPer100g is int && data.proteinPer100g >= 0 && data.proteinPer100g <= 100 &&
+             data.carbsPer100g is int && data.carbsPer100g >= 0 && data.carbsPer100g <= 100 &&
+             data.fatsPer100g is int && data.fatsPer100g >= 0 && data.fatsPer100g <= 100;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.userId == userId &&
+             data.isPublic is bool &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.level is int && data.level >= 1 && data.level <= 1000 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'heightCm', 'weightKg', 'age',
+                         'calorieGoal', 'waterGoalMl', 'stepGoal', 'xp', 'streakDays',
+                         'reminderIntervalHours', 'notificationsEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'photoUrl', 'heightCm', 'weightKg', 'age',
+                         'calorieGoal', 'waterGoalMl', 'stepGoal', 'xp', 'streakDays',
+                         'reminderIntervalHours', 'notificationsEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'photoUrl', 'heightCm', 'weightKg', 'age',
+                         'calorieGoal', 'waterGoalMl', 'stepGoal', 'xp', 'streakDays',
+                         'reminderIntervalHours', 'notificationsEnabled', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /mealLogs/{logId} {
+        allow get: if isValidId(logId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(logId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'mealType', 'name', 'brand', 'barcode',
+                           'servingGrams', 'calories', 'proteinG', 'carbsG', 'fatsG', 'source', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'mealType', 'name', 'brand', 'barcode',
+                           'servingGrams', 'calories', 'proteinG', 'carbsG', 'fatsG', 'source', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidMealLog(incoming(), userId);
+
+        allow update: if isValidId(logId) &&
+                         isOwner(userId) &&
+                         isValidMealLog(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'mealType', 'name', 'brand', 'servingGrams', 'calories', 'proteinG', 'carbsG', 'fatsG'
+                         ]);
+
+        allow delete: if isValidId(logId) && isOwner(userId);
+      }
+
+      match /dailyStats/{dateKey} {
+        allow get: if isValidDateKey(dateKey) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidDateKey(dateKey) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'waterMl', 'steps',
+                           'caloriesIn', 'proteinG', 'carbsG', 'fatsG', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'waterMl', 'steps',
+                           'caloriesIn', 'proteinG', 'carbsG', 'fatsG', 'updatedAt'
+                         ]) &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidDailyStats(incoming(), userId, dateKey);
+
+        allow update: if isValidDateKey(dateKey) &&
+                         isOwner(userId) &&
+                         isValidDailyStats(incoming(), userId, dateKey) &&
+                         incoming().userId == existing().userId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'waterMl', 'steps', 'caloriesIn', 'proteinG', 'carbsG', 'fatsG', 'updatedAt'
+                         ]);
+
+        allow delete: if isValidDateKey(dateKey) && isOwner(userId);
+      }
+
+      match /challengeProgress/{challengeId} {
+        allow get: if isValidId(challengeId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(challengeId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'challengeId', 'joined', 'progressRatio', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'challengeId', 'joined', 'progressRatio', 'updatedAt']) &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidChallengeProgress(incoming(), userId, challengeId);
+
+        allow update: if isValidId(challengeId) &&
+                         isOwner(userId) &&
+                         isValidChallengeProgress(incoming(), userId, challengeId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().challengeId == existing().challengeId &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['joined', 'progressRatio', 'updatedAt']);
+
+        allow delete: if isValidId(challengeId) && isOwner(userId);
+      }
+    }
+
+    match /customProducts/{productId} {
+      allow get: if isValidId(productId) && isSignedIn() &&
+                    (existing().isPublic == true || existing().createdBy == request.auth.uid);
+      allow list: if isSignedIn() &&
+                     (existing().isPublic == true || existing().createdBy == request.auth.uid);
+
+      allow create: if isValidId(productId) &&
+                       isSignedIn() &&
+                       incoming().createdBy == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'createdBy', 'isPublic', 'barcode', 'name', 'brand',
+                         'caloriesPer100g', 'proteinPer100g', 'carbsPer100g', 'fatsPer100g',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'createdBy', 'isPublic', 'barcode', 'name', 'brand',
+                         'caloriesPer100g', 'proteinPer100g', 'carbsPer100g', 'fatsPer100g',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidCustomProduct(incoming());
+
+      allow update: if isValidId(productId) &&
+                       isSignedIn() &&
+                       existing().createdBy == request.auth.uid &&
+                       isValidCustomProduct(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'isPublic', 'barcode', 'name', 'brand',
+                         'caloriesPer100g', 'proteinPer100g', 'carbsPer100g', 'fatsPer100g', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(productId) && isSignedIn() && existing().createdBy == request.auth.uid;
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && existing().isPublic == true;
+      allow list: if isSignedIn() && existing().isPublic == true;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll(['userId', 'isPublic', 'displayName', 'level', 'xp', 'streakDays', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'isPublic', 'displayName', 'level', 'xp', 'streakDays', 'updatedAt']) &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidLeaderboardEntry(incoming(), userId);
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidLeaderboardEntry(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'isPublic', 'displayName', 'level', 'xp', 'streakDays', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+  }
+}

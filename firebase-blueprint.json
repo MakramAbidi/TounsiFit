@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile with biometrics, daily nutrition/water/step goals, XP, and notification preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name shown in greeting and profile." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "heightCm": { "type": "integer", "description": "User height in centimeters." },
+        "weightKg": { "type": "number", "description": "User weight in kilograms." },
+        "age": { "type": "integer", "description": "User age in years." },
+        "calorieGoal": { "type": "integer", "description": "Daily calorie target in kcal." },
+        "waterGoalMl": { "type": "integer", "description": "Daily hydration target in ml." },
+        "stepGoal": { "type": "integer", "description": "Daily steps target." },
+        "xp": { "type": "integer", "description": "Accumulated experience points from logging." },
+        "streakDays": { "type": "integer", "description": "Current consecutive active days." },
+        "reminderIntervalHours": { "type": "integer", "description": "Hydration reminder interval in hours (1, 2, or 4)." },
+        "notificationsEnabled": { "type": "boolean", "description": "Whether hydration/activity reminders are enabled." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "heightCm",
+        "weightKg",
+        "age",
+        "calorieGoal",
+        "waterGoalMl",
+        "stepGoal",
+        "xp",
+        "streakDays",
+        "reminderIntervalHours",
+        "notificationsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MealLog": {
+      "title": "MealLog",
+      "description": "Individual logged food item for a specific date and meal slot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "dateKey": { "type": "string", "description": "ISO date string YYYY-MM-DD." },
+        "mealType": { "type": "string", "enum": ["BREAKFAST", "LUNCH", "DINNER", "SNACK"], "description": "Meal slot." },
+        "name": { "type": "string", "description": "Food or dish name." },
+        "brand": { "type": "string", "description": "Brand or origin (e.g., Sicam, Homemade)." },
+        "barcode": { "type": "string", "description": "Optional product barcode." },
+        "servingGrams": { "type": "integer", "description": "Logged portion weight in grams." },
+        "calories": { "type": "integer", "description": "Calories for logged portion in kcal." },
+        "proteinG": { "type": "integer", "description": "Protein in grams." },
+        "carbsG": { "type": "integer", "description": "Carbohydrates in grams." },
+        "fatsG": { "type": "integer", "description": "Fats in grams." },
+        "source": { "type": "string", "enum": ["CATALOG", "AI_SCAN", "BARCODE", "CUSTOM"], "description": "Origin of the food entry." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when logged." }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "mealType",
+        "name",
+        "brand",
+        "barcode",
+        "servingGrams",
+        "calories",
+        "proteinG",
+        "carbsG",
+        "fatsG",
+        "source",
+        "createdAt"
+      ]
+    },
+    "DailyStats": {
+      "title": "DailyStats",
+      "description": "Aggregated daily totals for hydration, steps, and consumed macros.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "dateKey": { "type": "string", "description": "ISO date string YYYY-MM-DD matching document ID." },
+        "waterMl": { "type": "integer", "description": "Total water consumed on this date in ml." },
+        "steps": { "type": "integer", "description": "Total steps logged on this date." },
+        "caloriesIn": { "type": "integer", "description": "Total calories consumed on this date." },
+        "proteinG": { "type": "integer", "description": "Total protein consumed on this date." },
+        "carbsG": { "type": "integer", "description": "Total carbs consumed on this date." },
+        "fatsG": { "type": "integer", "description": "Total fats consumed on this date." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "waterMl",
+        "steps",
+        "caloriesIn",
+        "proteinG",
+        "carbsG",
+        "fatsG",
+        "updatedAt"
+      ]
+    },
+    "ChallengeProgress": {
+      "title": "ChallengeProgress",
+      "description": "User participation and progress in a community fitness challenge.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "challengeId": { "type": "string", "description": "Identifier of the challenge." },
+        "joined": { "type": "boolean", "description": "Whether the user joined this challenge." },
+        "progressRatio": { "type": "number", "description": "Progress ratio from 0.0 to 1.0." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "challengeId", "joined", "progressRatio", "updatedAt"]
+    },
+    "CustomProduct": {
+      "title": "CustomProduct",
+      "description": "User-contributed packaged food or Tunisian product nutrition entry (per 100g).",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "description": "Creator Firebase Auth UID." },
+        "isPublic": { "type": "boolean", "description": "Public visibility flag for shared catalog queries." },
+        "barcode": { "type": "string", "description": "Barcode digits." },
+        "name": { "type": "string", "description": "Product name." },
+        "brand": { "type": "string", "description": "Product brand." },
+        "caloriesPer100g": { "type": "integer", "description": "Calories per 100g." },
+        "proteinPer100g": { "type": "integer", "description": "Protein grams per 100g." },
+        "carbsPer100g": { "type": "integer", "description": "Carbohydrate grams per 100g." },
+        "fatsPer100g": { "type": "integer", "description": "Fat grams per 100g." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": [
+        "createdBy",
+        "isPublic",
+        "barcode",
+        "name",
+        "brand",
+        "caloriesPer100g",
+        "proteinPer100g",
+        "carbsPer100g",
+        "fatsPer100g",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII community leaderboard summary for an active user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "User UID matching document ID." },
+        "isPublic": { "type": "boolean", "description": "Public visibility flag for leaderboard queries." },
+        "displayName": { "type": "string", "description": "Public display name (no email or PII)." },
+        "level": { "type": "integer", "description": "Computed user level." },
+        "xp": { "type": "integer", "description": "Total XP points." },
+        "streakDays": { "type": "integer", "description": "Active streak count." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "isPublic", "displayName", "level", "xp", "streakDays", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, biometric stats, and daily goals."
+    },
+    "/users/{userId}/mealLogs/{logId}": {
+      "schema": { "$ref": "#/entities/MealLog" },
+      "description": "User-scoped logged meals and scanned foods."
+    },
+    "/users/{userId}/dailyStats/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyStats" },
+      "description": "User-scoped daily hydration, step, and macro aggregates."
+    },
+    "/users/{userId}/challengeProgress/{challengeId}": {
+      "schema": { "$ref": "#/entities/ChallengeProgress" },
+      "description": "User-scoped community challenge participation and progress."
+    },
+    "/customProducts/{productId}": {
+      "schema": { "$ref": "#/entities/CustomProduct" },
+      "description": "Shared catalog of user-contributed Tunisian food products."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public community XP leaderboard entries without PII."
+    }
+  }
+}

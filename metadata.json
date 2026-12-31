@@ -1,0 +1,6 @@
+{
+  "name": "TounsiFit",
+  "description": "Tunisian nutrition, hydration, step tracking, and AI food & barcode scanner.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
