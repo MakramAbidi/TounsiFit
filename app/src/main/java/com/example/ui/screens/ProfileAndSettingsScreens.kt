@@ -24,16 +24,16 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -281,7 +281,7 @@ fun ProfileScreen(
                         )
                         HorizontalDivider(color = tokens.border, thickness = 1.dp)
                         GoalRow(
-                            icon = Icons.Rounded.DirectionsWalk,
+                            icon = Icons.AutoMirrored.Rounded.DirectionsWalk,
                             tint = TounsiFitColors.CanaryYellow,
                             title = strings.stepsGoalLabel,
                             value = "${profile.stepGoal}",
@@ -719,7 +719,7 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(6.dp)) {
-                        InfoNavRow(Icons.Rounded.OpenInNew, TounsiFitColors.CanaryYellow, TounsiFitColors.PitchBlack, strings.visitOfficialSite) {
+                        InfoNavRow(Icons.AutoMirrored.Rounded.OpenInNew, TounsiFitColors.CanaryYellow, TounsiFitColors.PitchBlack, strings.visitOfficialSite) {
                             uriHandler.openUri("https://tounsifit.me/")
                         }
                         HorizontalDivider(color = tokens.border, thickness = 1.dp)

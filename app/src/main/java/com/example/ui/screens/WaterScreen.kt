@@ -75,11 +75,7 @@ fun WaterScreen(
 ) {
     val strings = LocalTounsiFitStrings.current
     val tokens = LocalTounsiBrutalistColors.current
-    val locale = when (language) {
-        AppLanguage.FR -> Locale.FRENCH
-        AppLanguage.AR -> Locale("ar")
-        AppLanguage.EN -> Locale.ENGLISH
-    }
+    val locale = language.toLocale()
     var customAmountText by remember { mutableStateOf("") }
     var showGoalSheet by remember { mutableStateOf(false) }
 

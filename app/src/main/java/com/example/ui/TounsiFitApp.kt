@@ -601,13 +601,13 @@ private fun AuthenticatedTounsiFitApp(
     }
 
     val loadedProfile = (profileState as? UiState.Success)?.data
-    val needsOnboarding = loadedProfile != null &&
+    if (
+        loadedProfile != null &&
         !isOnboarded &&
         loadedProfile.xp <= 50 &&
         loadedProfile.heightCm == 175 &&
         loadedProfile.weightKg == 72.0
-
-    if (needsOnboarding && loadedProfile != null) {
+    ) {
         OnboardingGoalDialog(
             profile = loadedProfile,
             onSave = { name, h, w, a, calG, watG, stepG ->
