@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -101,6 +102,7 @@ import com.example.ui.theme.TounsiFitTheme
 import com.example.ui.viewmodel.TounsiFitViewModel
 import com.example.ui.viewmodel.UiState
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
@@ -128,34 +130,71 @@ fun TounsiFitRoot(
     val darkTheme = appPrefs.isDarkMode ?: isSystemInDarkTheme()
     val strings = remember(appPrefs.language) { stringsForLanguage(appPrefs.language) }
     val layoutDirection = if (appPrefs.language == AppLanguage.AR) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-
-    val auth = remember { Firebase.auth }
-    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
+    val firebaseReady = remember(context) {
+        try {
+            FirebaseApp.getApps(context).isNotEmpty()
+        } catch (e: Exception) {
+            false
+        }
+    }
 
     CompositionLocalProvider(
         LocalTounsiFitStrings provides strings,
         LocalLayoutDirection provides layoutDirection
     ) {
         TounsiFitTheme(darkTheme = darkTheme) {
-            val user = currentUser
-            if (user == null) {
-                AuthScreen(
-                    currentLanguage = appPrefs.language,
-                    onLanguageSelected = { lang ->
-                        scope.launch { preferencesRepository.setLanguage(lang) }
-                    },
-                    onAuthSuccess = {}
-                )
+            if (!firebaseReady) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Firebase Config Missing",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "This APK was built without app/google-services.json. Add GOOGLE_SERVICES_JSON and DEBUG_KEYSTORE_BASE64 in GitHub Actions secrets, then rebuild the release.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
             } else {
-                key(user.uid) {
-                    AuthenticatedTounsiFitApp(
-                        currentUser = user,
-                        isDarkMode = darkTheme,
-                        language = appPrefs.language,
-                        isOnboarded = user.uid in appPrefs.onboardedUids,
-                        preferencesRepository = preferencesRepository
+                val auth = remember { Firebase.auth }
+                val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
+                val user = currentUser
+                if (user == null) {
+                    AuthScreen(
+                        currentLanguage = appPrefs.language,
+                        onLanguageSelected = { lang ->
+                            scope.launch { preferencesRepository.setLanguage(lang) }
+                        },
+                        onAuthSuccess = {}
                     )
+                } else {
+                    key(user.uid) {
+                        AuthenticatedTounsiFitApp(
+                            currentUser = user,
+                            isDarkMode = darkTheme,
+                            language = appPrefs.language,
+                            isOnboarded = user.uid in appPrefs.onboardedUids,
+                            preferencesRepository = preferencesRepository
+                        )
+                    }
                 }
             }
         }
