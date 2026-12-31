@@ -5,6 +5,7 @@ import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.ServerTimestamp
+import java.util.Locale
 
 enum class MealType {
     BREAKFAST,
@@ -23,7 +24,13 @@ enum class MealSource {
 enum class AppLanguage(val code: String, val label: String) {
     EN("en", "English"),
     FR("fr", "Français"),
-    AR("ar", "العربية")
+    AR("ar", "العربية");
+
+    fun toLocale(): Locale = when (this) {
+        EN -> Locale.ENGLISH
+        FR -> Locale.FRENCH
+        AR -> Locale.forLanguageTag("ar")
+    }
 }
 
 @IgnoreExtraProperties
@@ -138,7 +145,7 @@ data class FoodCatalogItem(
     val carbsPer100g: Int,
     val fatsPer100g: Int,
     val category: String,
-    @DrawableRes val imageRes: Int? = null
+    @param:DrawableRes val imageRes: Int? = null
 ) {
     fun localizedName(lang: AppLanguage): String = when (lang) {
         AppLanguage.EN -> nameEn
@@ -210,7 +217,7 @@ data class TounsiRecipe(
     val fatsG: Int,
     val ingredientIds: List<String>,
     val sourceCredit: String,
-    @DrawableRes val imageRes: Int? = null
+    @param:DrawableRes val imageRes: Int? = null
 ) {
     fun localizedTitle(lang: AppLanguage): String = when (lang) {
         AppLanguage.EN -> titleEn

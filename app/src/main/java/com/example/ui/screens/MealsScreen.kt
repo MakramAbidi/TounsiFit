@@ -96,7 +96,6 @@ import com.example.ui.theme.LocalTounsiBrutalistColors
 import com.example.ui.theme.TounsiFitColors
 import com.example.ui.viewmodel.UiState
 import com.example.util.DateUtil
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,11 +119,7 @@ fun MealsScreen(
 ) {
     val strings = LocalTounsiFitStrings.current
     val tokens = LocalTounsiBrutalistColors.current
-    val locale = when (language) {
-        AppLanguage.FR -> Locale.FRENCH
-        AppLanguage.AR -> Locale("ar")
-        AppLanguage.EN -> Locale.ENGLISH
-    }
+    val locale = language.toLocale()
     var selectedTab by remember { mutableIntStateOf(initialTab) }
     LaunchedEffect(initialTab) {
         if (initialTab != 0) {

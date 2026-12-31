@@ -21,9 +21,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Grain
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Restaurant
@@ -83,11 +83,7 @@ fun HomeScreen(
 ) {
     val strings = LocalTounsiFitStrings.current
     val tokens = LocalTounsiBrutalistColors.current
-    val locale = when (language) {
-        AppLanguage.FR -> Locale.FRENCH
-        AppLanguage.AR -> Locale("ar")
-        AppLanguage.EN -> Locale.ENGLISH
-    }
+    val locale = language.toLocale()
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val greeting = when {
         hour < 12 -> strings.goodMorning
@@ -299,7 +295,7 @@ fun HomeScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.DirectionsWalk,
+                                    imageVector = Icons.AutoMirrored.Rounded.DirectionsWalk,
                                     contentDescription = strings.steps,
                                     tint = tokens.onYellowAccent
                                 )
