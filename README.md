@@ -11,6 +11,8 @@
 <p align="center">
   <a href="https://tounsifit.me/"><strong>🌐 Official Website — tounsifit.me</strong></a>
   &nbsp;·&nbsp;
+  <a href="mailto:Contact@tounsifit.me"><strong>✉️ Contact@tounsifit.me</strong></a>
+  &nbsp;·&nbsp;
   <a href="https://github.com/MakramAbidi/TounsiFit/releases/latest"><strong>📦 Latest APK</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/MakramAbidi/TounsiFit/actions/workflows/build-apk.yml"><strong>⚙️ CI Builds</strong></a>
@@ -30,7 +32,7 @@
 
 **TounsiFit** is a native Android app built around real Tunisian food and daily fitness habits, pairing a bold neo-brutalist Material 3 design system with Firebase-backed syncing and AI-assisted meal logging.
 
-Visit the official website at **[https://tounsifit.me/](https://tounsifit.me/)** (also linked inside the app under **Profile → Settings**).
+Visit the official website at **[https://tounsifit.me/](https://tounsifit.me/)** or reach out at **[Contact@tounsifit.me](mailto:Contact@tounsifit.me)** (both also linked inside the app).
 
 ## Features
 
@@ -154,5 +156,6 @@ TounsiFit/
 ## Links
 
 - **Official Website:** [https://tounsifit.me/](https://tounsifit.me/)
+- **Contact:** [Contact@tounsifit.me](mailto:Contact@tounsifit.me)
 - **Releases:** [https://github.com/MakramAbidi/TounsiFit/releases](https://github.com/MakramAbidi/TounsiFit/releases)
 - **Repository:** [https://github.com/MakramAbidi/TounsiFit](https://github.com/MakramAbidi/TounsiFit)
